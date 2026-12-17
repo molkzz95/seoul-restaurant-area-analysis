@@ -19,3 +19,8 @@ data/
 Thumbs.db
 .vscode/
 .idea/
+
+# dbt
+target/
+dbt_packages/
+logs/
