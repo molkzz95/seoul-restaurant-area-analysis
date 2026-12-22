@@ -68,9 +68,13 @@
 │   ├── 보고서_초안.md             # 보고서 원본 (마크다운)
 │   ├── 현장_메모.md               # 업종별 짐작과 확인 기록
 │   ├── 서울시_상권분석서비스_데이터_명세서.xlsx   # 테이블·컬럼 명세
+│   ├── 미션17_따라하기.md         # 전체 과정을 순서대로 정리
 │   ├── 데이터_명세서.md
 │   ├── 미션_안내.md               # 코드잇 미션 안내문 (원래 README)
 │   └── images/                   # 보고서에 넣은 대시보드 캡처
+├── sql/
+│   └── load_from_gcs.sql         # GCS의 CSV를 BigQuery로 로드
+├── automation/                   # 매달 자동 수집 (Cloud Run 함수 코드)
 ├── seoul_commercial/             # dbt 프로젝트
 │   └── models/
 │       ├── sources.yaml          # 원본 테이블 6개 등록
@@ -91,7 +95,8 @@
    SEOUL_API_KEY=발급받은_인증키
    ```
 3. `notebook/01_데이터가져오기.ipynb`로 CSV를 받습니다. (`data/` 폴더에 저장되며, 저장소에는 올리지 않습니다.)
-4. CSV를 GCS 버킷에 올리고 BigQuery 데이터셋에 원본 테이블로 로드합니다.
+4. CSV를 GCS 버킷의 `raw/` 폴더에 올리고, `sql/load_from_gcs.sql`을 BigQuery에서 실행해 원본 테이블로 로드합니다. (버킷과 프로젝트 이름은 본인 것으로 바꿉니다.)
+   노트북 02~04는 처음에 직접 올린 `seoul_commercial` 데이터셋을 읽습니다. 두 원본의 값은 같습니다.
 5. `~/.dbt/profiles.yml`에 연결 정보를 적습니다. `dataset`은 원본과 다른 이름으로 둡니다.
    ```yaml
    seoul_commercial:
@@ -111,6 +116,8 @@
    dbt build
    ```
    모델 9개와 검사 11개가 실행됩니다 (`PASS=20`).
+
+**수집 자동화:** `automation/`의 코드를 Cloud Run 함수로 배포하고, Cloud Scheduler가 매달 1일 오전 8시에 호출하게 했습니다. GCS 저장까지만 자동입니다. 실제 API로 수집하는 것은 서울 열린데이터광장 점검(2026년 12월 22일)이 끝난 뒤 확인할 예정입니다.
 
 마트는 처음에 노트북 02의 SQL로 만들었고, 이후 dbt로 옮겼습니다. 두 결과의 컬럼, 행 수, 값이 모두 같은 것을 확인했습니다.
 

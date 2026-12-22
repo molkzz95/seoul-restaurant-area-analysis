@@ -3,7 +3,7 @@ version: 2
 sources:
   - name: raw
     database: da17-parkchanjoo-gcp
-    schema: seoul_commercial
+    schema: seoul_commercial_raw
     tables:
       - name: area
       - name: store
