@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: stg_area
+    description: 상권 1,650개의 이름, 유형, 자치구, 행정동
+    columns:
+      - name: area_code
+        description: 상권 코드
+        data_tests:
+          - not_null
+          - unique
+      - name: area_type
+        description: 상권 유형
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['골목상권', '발달상권', '전통시장', '관광특구']
+
+  - name: stg_store
+    description: 분기 × 상권 × 업종별 점포 수, 개업, 폐업
+    columns:
+      - name: area_code
+        description: 상권 코드
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_area')
+                field: area_code
+
+  - name: mart_food_base
+    description: 외식업 10개 업종의 점포와 매출 (분기 × 상권 × 업종)
+    data_tests:
+      - unique:
+          name: unique_mart_food_base_key
+          arguments:
+            column_name: "CONCAT(year_quarter, '-', area_code, '-', industry_code)"
+    columns:
+      - name: dong_code
+        description: 행정동 코드
+        data_tests:
+          - not_null
+      - name: total_store_count
+        description: 점포 수 (분기 말 기준)
+        data_tests:
+          - not_null
+
+  - name: mart_dong_food
+    description: 최근 1년 동별 업종 요약, 관광특구 제외 (자치구 × 동 × 업종)
+    data_tests:
+      - unique:
+          name: unique_mart_dong_food_key
+          arguments:
+            column_name: "CONCAT(district_name, '-', dong_code, '-', industry_name)"
+
+  - name: mart_dong_pop
+    description: 직장인구와 상주인구 (분기 × 행정동)
+    data_tests:
+      - unique:
+          name: unique_mart_dong_pop_key
+          arguments:
+            column_name: "CONCAT(year_quarter, '-', dong_code)"
+    columns:
+      - name: TOT_WRC_POPLTN_CO
+        description: 총 직장인구 수
+        data_tests:
+          - not_null

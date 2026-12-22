@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: raw
+    database: da17-parkchanjoo-gcp
+    schema: seoul_commercial
+    tables:
+      - name: area
+      - name: store
+      - name: sales
+      - name: flpop
+      - name: wrc
+      - name: repop
